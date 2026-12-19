@@ -1,3 +1,13 @@
+## 1.44.0
+
+`2026-12-20`
+
+- Add a dual-tab "Clip Notes / Offline Snapshot" interface in the clipper panel for capturing full `.mhtml` offline webpage snapshots with images and original layout
+- Add Snapshot Account management in Account Settings, supporting HamsterBase Local Archive, Custom HTTP API (compatible with SingleFile REST Form API), and local `.mhtml` downloads
+- Request the optional `pageCapture` browser permission on demand for full-page MHTML capture, with a local `.mhtml` download fallback when uploads fail
+- Add optional cookie-free anonymous usage analytics (Umami), configurable anytime under Settings → Basic Settings → Anonymous Usage Analytics and respecting browser Do Not Track
+- Update English and Chinese privacy policies to document local storage, optional permissions, and anonymous analytics details
+
 ## 1.43.1
 
 `2026-11-18`
