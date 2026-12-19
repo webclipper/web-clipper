@@ -24,11 +24,12 @@ type PageProps = PageStateProps & DvaRouterProps;
 const Base: React.FC<PageProps> = (props) => {
   const { dispatch } = props;
 
-  const { iconColor, preferenceService } = useObserver(() => {
+  const { iconColor, analyticsEnabled, preferenceService } = useObserver(() => {
     const preferenceService = Container.get(IPreferenceService);
     return {
       preferenceService,
       iconColor: preferenceService.userPreference.iconColor,
+      analyticsEnabled: preferenceService.userPreference.analyticsEnabled,
     } as const;
   });
 
@@ -128,6 +129,30 @@ const Base: React.FC<PageProps> = (props) => {
         <FormattedMessage
           id="preference.basic.liveRendering.description"
           defaultMessage="Enable LiveRendering"
+        />
+      ),
+    },
+    {
+      key: 'analyticsEnabled',
+      action: (
+        <Switch
+          key="analyticsEnabled"
+          checked={analyticsEnabled}
+          onChange={(checked: boolean) => {
+            preferenceService.updateAnalyticsEnabled(checked);
+          }}
+        />
+      ),
+      title: (
+        <FormattedMessage
+          id="preference.basic.analytics.title"
+          defaultMessage="Anonymous Usage Analytics"
+        />
+      ),
+      description: (
+        <FormattedMessage
+          id="preference.basic.analytics.description"
+          defaultMessage="Allow collecting anonymous feature usage statistics (never webpage content, URLs, or credentials) to improve Web Clipper. You can disable this at any time."
         />
       ),
     },

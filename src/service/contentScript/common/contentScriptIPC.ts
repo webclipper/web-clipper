@@ -14,6 +14,8 @@ export class ContentScriptChannel implements IServerChannel {
         return this.service.remove();
       case 'hide':
         return this.service.hide();
+      case 'show':
+        return this.service.show();
       case 'checkStatus':
         return this.service.checkStatus();
       case 'getPageUrl':
@@ -46,6 +48,9 @@ export class ContentScriptChannelClient implements IContentScriptService {
 
   hide = async (): Promise<void> => {
     return this.channel.call('hide');
+  };
+  show = async (): Promise<void> => {
+    return this.channel.call('show');
   };
   checkStatus = async (): Promise<boolean> => {
     return this.channel.call('checkStatus');

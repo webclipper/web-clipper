@@ -6,6 +6,7 @@ export interface IToggleConfig {
 }
 export interface IContentScriptService {
   hide(): Promise<void>;
+  show(): Promise<void>;
   remove(): Promise<void>;
   checkStatus(): Promise<boolean>;
   toggle(config?: IToggleConfig): Promise<void>;

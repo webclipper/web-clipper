@@ -31,3 +31,44 @@
 .section {
   margin-bottom: 16px;
 }
+
+.modeTabs {
+  display: flex;
+  gap: 4px;
+  padding: 2px;
+  margin-bottom: 12px;
+  margin-right: 24px;
+  background: #f5f5f5;
+  border-radius: 6px;
+}
+
+.modeTab {
+  flex: 1;
+  text-align: center;
+  padding: 5px 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(0, 0, 0, 0.65);
+  border-radius: 4px;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+
+  &:hover {
+    color: rgba(0, 0, 0, 0.88);
+  }
+}
+
+.modeTabActive {
+  background: #fff;
+  color: #1890ff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+
+  &:hover {
+    color: #1890ff;
+  }
+}

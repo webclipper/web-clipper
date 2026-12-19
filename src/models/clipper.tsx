@@ -29,6 +29,7 @@ import { asyncUpdateAccount } from '@/actions/account';
 import { channel } from 'redux-saga';
 import { IExtensionService, IExtensionContainer } from '@/service/common/extension';
 import { ExtensionType } from '@/extensions/common';
+import { trackEvent } from '@/common/analytics';
 
 const defaultState: ClipperStore = {
   clipperHeaderForm: {
@@ -206,6 +207,7 @@ const model = new DvaModelBuilder(defaultState, 'clipper')
         extension,
         repositories,
         automaticExtensions,
+        accountType: currentAccount?.type,
       };
     };
     const {
@@ -213,6 +215,7 @@ const model = new DvaModelBuilder(defaultState, 'clipper')
       clipperHeaderForm,
       extension,
       automaticExtensions,
+      accountType,
     }: ReturnType<typeof selector> = yield select(selector);
     if (!repositoryId) {
       yield put(
@@ -252,10 +255,21 @@ const model = new DvaModelBuilder(defaultState, 'clipper')
     if (!createDocumentRequest) {
       return;
     }
-    const response: CompleteStatus = yield call(
-      backend.getDocumentService()!.createDocument,
-      createDocumentRequest
-    );
+    let response: CompleteStatus;
+    try {
+      response = yield call(
+        backend.getDocumentService()!.createDocument,
+        createDocumentRequest
+      );
+    } catch (error) {
+      if (accountType) {
+        void trackEvent('note_save', { service_type: accountType, result: 'error' });
+      }
+      throw error;
+    }
+    if (accountType) {
+      void trackEvent('note_save', { service_type: accountType, result: 'success' });
+    }
     yield put(
       asyncCreateDocument.done({
         params: { pathname },

@@ -1,31 +1,40 @@
-# Privacy policy
+# Privacy Policy
 
-As users of many other internet services, we recognizes that privacy is extremely important. Further details of the Web Clipper's privacy policy are outlined below.
+We take your privacy and data ownership seriously. This Privacy Policy explains how the Web Clipper browser extension handles your configuration, clipped content, and optional anonymous usage analytics.
 
-## Where is your Data Saved
+## Where Your Data Is Saved
 
-Servers of Web Clipper are located at Mongodb Cloud and zeit.co in the United States of America.
+- **Accounts & Preferences**: Your connected note accounts, snapshot accounts (including endpoint URLs and access tokens), and extension preferences are stored exclusively in your browser's own storage (`chrome.storage.local` / `chrome.storage.sync`) and are **never uploaded to Web Clipper developer servers**.
+- **Clipped Content & Offline Snapshots**: Your clipped Markdown notes, images, and full `.mhtml` offline webpage snapshots are sent directly to the destination you configure (such as your note service, local inbox endpoint, or local Downloads folder) without passing through Web Clipper servers.
 
-## Data We Collect
+## Anonymous Usage Analytics (Opt-Out Anytime)
 
-Web Clipper collects **email address** when you register for Web Clipper service or otherwise voluntarily provide such information. **We don't collect other personal information.**
+To understand feature adoption and improve product reliability, Web Clipper uses cookie-free anonymous analytics (Umami) to collect minimal, de-identified feature usage events.
 
-Web Clipper uses Github OAuth to register a Web Clipper account from your Github account. We don’t save password and other personal information to Web Clipper. So, no worry about password leak.
+### What We Collect
 
-Web Clipper uses cookies and other technologies to enhance your online experience and to learn about how you use the service in order to improve the quality of our services.
+- Anonymous internal feature interactions (e.g. opening the clipper, switching between Clip Notes and Offline Snapshot tabs, save success/error outcomes, and destination service type);
+- Sanitized internal extension routes (e.g. `/`, `/snapshot`, `/preference/account`, with no external URLs or query parameters);
+- Basic environment metadata: extension version, UI language, and screen resolution.
 
-## Use
+### What We Never Collect
 
-The log information is mainly used for usage analysis in Google Analytics, such as how many users access X feature etc.We don't collect and  analysis personal information. We may also use log information for auditing, research and analysis to operate and improve Web Clipper technologies and services. If information is used in any way other than indicated above, it will be in the aggregated form, and with all personal identifications removed. Web Clipper will not disclose information users store in the servers to any third party.
+- The URLs, titles, or browsing history of the webpages you visit;
+- Any clipped text, images, notes, or `.mhtml` offline snapshot contents;
+- Any third-party credentials, API tokens, custom endpoint URLs, or personally identifiable information (PII);
+- No cookies are set, no cross-site tracking is performed, and no data is sold or shared with advertising networks.
 
-## Security
+### How to Disable Analytics
 
-Web Clipper takes precautions to insure that member account information is kept private. We use reasonable measures to protect member information that is stored within our database, and we restrict access to member information to those employees who need access to perform their job functions, such as our customer service personnel and technical staff. Please note that we cannot guarantee the security of member account information. Unauthorized entry or use, hardware or software failure, and other factors may compromise the security of member information at any time.
+- **In-Extension Toggle**: Open Web Clipper **Settings → Basic → Anonymous Usage Analytics** and switch it off. All analytics requests stop immediately.
+- **Browser Do Not Track (DNT)**: Web Clipper also automatically respects the browser's `Do Not Track` (`DNT`) setting and stops sending events when enabled.
 
-### Changes To This Privacy Policy
+## Optional Browser Permissions
 
-Changes to this Privacy Policy are effective when they are posted on this page. History of changes will be kept in this [repository](https://github.com/webclipper/web-clipper).
+Web Clipper follows the principle of least privilege. Full-page MHTML capture (`pageCapture`) and host access for specific note services or local/custom endpoints are declared as optional permissions and are requested only when you explicitly enable and authorize those features.
 
-###
+## Changes to This Privacy Policy
 
-Please contact us at **admin@diamonyuan.com** with any questions regarding our privacy policy.
+Changes to this Privacy Policy take effect when published on this page. The full history of changes is maintained in the public [repository](https://github.com/webclipper/web-clipper).
+
+If you have any questions regarding this Privacy Policy, please contact us at **admin@diamonyuan.com** or open an issue on GitHub.

@@ -13,10 +13,20 @@
 
 You can use Web Clipper to save anything on the web to anywhere.
 
+### Sponsors
+
+<p>
+  <a href="https://hamsterbase.com/?utm_source=web-clipper&utm_medium=github_sponsor">
+    <strong>HamsterBase</strong>
+  </a>
+  — Local-first web archiver &amp; read-it-later app. Save full offline webpages without broken images, sync across devices &amp; E-ink readers via your own S3/WebDAV (no subscription).
+</p>
+
 <img src="https://clipper.website/static/image/screenshot.png">
 
 ### Support Site
 
+- [HamsterBase](https://hamsterbase.com/?utm_source=web-clipper&utm_medium=github_readme) *(Offline Full-Page Snapshot)*
 - [FlowUs](https://flowus.cn/)
 - [Obsidian](https://obsidian.md/)
 - [Github](https://github.com)

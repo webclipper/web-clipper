@@ -27,10 +27,9 @@ import '@/services/environment/common/environmentService';
 const { Route, Switch, Router, withRouter } = router;
 
 function withTool(WrappedComponent: any): any {
+  const ToolWith = withRouter(Tool as any);
+  const WrappedComponentWith = withRouter(WrappedComponent);
   return () => {
-    const ToolWith = withRouter(Tool as any);
-    const WrappedComponentWith = withRouter(WrappedComponent);
-
     return (
       <React.Fragment>
         <ToolWith></ToolWith>
@@ -64,6 +63,7 @@ export default async () => {
         <Router history={router!.history}>
           <Switch>
             <Route exact path="/" component={Tool} />
+            <Route exact path="/snapshot" component={Tool} />
             <Route exact path="/auth" component={AuthPage} />
             <Route exact path="/complete" component={Complete} />
             <Route path="/editor" component={withTool(PluginPage)} />

@@ -25,6 +25,8 @@ import locale from '@/common/locales';
 import Container from 'typedi';
 import { IConfigService } from '@/service/common/config';
 import { useObserver } from 'mobx-react';
+import queryString from 'query-string';
+import { useSnapshotAccounts } from '@/common/snapshot';
 
 const { Route } = router;
 
@@ -81,18 +83,25 @@ const tabs = [
 type PageProps = DvaRouterProps & PageStateProps;
 
 const Preference: React.FC<PageProps> = ({
-  location: { pathname },
+  location: { pathname, search },
   history: { push },
   accounts,
 }) => {
+  const { snapshotAccounts } = useSnapshotAccounts();
+
   const goHome = () => {
-    if (accounts.length === 0) {
+    if (accounts.length === 0 && snapshotAccounts.length === 0) {
       message.error(
         locale.format({
           id: 'preference.bind.message',
           defaultMessage: 'You need to bind an account before you can use it.',
         })
       );
+      return;
+    }
+    const parsed = queryString.parse(search);
+    if (accounts.length === 0 || parsed.tab === 'snapshot') {
+      push('/snapshot');
       return;
     }
     push('/');

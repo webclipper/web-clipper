@@ -24,6 +24,9 @@ class ContentScriptService implements IContentScriptService {
   async hide() {
     $(`.${styles.toolFrame}`).hide();
   }
+  async show() {
+    $(`.${styles.toolFrame}`).show();
+  }
   async toggle(config: IToggleConfig) {
     const toolPath = getResourcePath('tool.html');
     let src = chrome.runtime.getURL(toolPath);

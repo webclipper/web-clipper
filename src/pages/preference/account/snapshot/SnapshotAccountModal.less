@@ -1,0 +1,98 @@
+.typeGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.typeCard {
+  position: relative;
+  border: 1px solid #d9d9d9;
+  border-radius: 6px;
+  padding: 10px 8px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s;
+  background: #fff;
+
+  &:hover {
+    border-color: #1890ff;
+  }
+}
+
+.typeCardActive {
+  border-color: #1890ff;
+  background: #e6f7ff;
+  box-shadow: 0 0 0 1px rgba(24, 144, 255, 0.2);
+}
+
+.recommendTag {
+  position: absolute;
+  top: -8px;
+  right: 6px;
+  font-size: 10px;
+  line-height: 16px;
+  padding: 0 5px;
+  border-radius: 8px;
+  background: #1890ff;
+  color: #fff;
+}
+
+.typeIcon {
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+  font-size: 22px;
+  color: #1890ff;
+
+  img {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+  }
+}
+
+.typeTitle {
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(0, 0, 0, 0.85);
+}
+
+.infoBox {
+  background: #f6f8fa;
+  border: 1px solid #e8ecf0;
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin-bottom: 16px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: rgba(0, 0, 0, 0.65);
+}
+
+.infoLinks {
+  margin-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  a {
+    font-weight: 500;
+  }
+}
+
+.advancedToggle {
+  margin-bottom: 8px;
+  padding-left: 0;
+}
+
+.errorAlert {
+  margin-top: 12px;
+}
+
+.footerBar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

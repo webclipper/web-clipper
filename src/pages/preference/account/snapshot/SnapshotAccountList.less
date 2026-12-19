@@ -1,0 +1,79 @@
+.card {
+  position: relative;
+  height: 300px;
+  border: 1px solid #d9d9d9;
+  padding: 20px 10px 10px 10px;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.star {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.userInfo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.iconCircle {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: #f0f5ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 44px;
+  color: #1890ff;
+  overflow: hidden;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.name {
+  margin-top: 16px;
+  font-size: 16px;
+  font-weight: 500;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.description {
+  margin-top: 6px;
+  color: #888;
+  font-size: 12px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.operation {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  left: 10px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.editButton {
+  margin-right: 10px;
+}
+
+.createButton {
+  height: 300px;
+}

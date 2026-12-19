@@ -12,6 +12,7 @@ import {
 import { asyncChangeAccount } from '@/actions/clipper';
 import { message } from 'antd';
 import { getServices } from '@/common/backend';
+import { trackEvent } from '@/common/analytics';
 
 const initState: GlobalStore['account'] = {
   accounts: [],
@@ -75,6 +76,7 @@ model.takeEvery(asyncAddAccount.started, function*(payload, { select, call }) {
   }
   callback();
   yield call(syncStorageService.set, 'accounts', JSON.stringify(newAccounts));
+  void trackEvent('account_add', { service_type: type });
 });
 
 model.takeEvery(asyncDeleteAccount.started, function*({ id }, { select, call }) {

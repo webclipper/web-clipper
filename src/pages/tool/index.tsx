@@ -1,9 +1,11 @@
-import React, { useEffect, useMemo, useCallback } from 'react';
+import React, { useEffect, useMemo, useCallback, useState } from 'react';
 import styles from './index.less';
 import ClipExtension from './ClipExtension';
 import ToolExtensions from './toolExtensions';
-import { CaretDownOutlined, SettingOutlined } from '@ant-design/icons';
+import SnapshotPanel from './SnapshotPanel';
+import { CaretDownOutlined, SettingOutlined, FileTextOutlined, InboxOutlined } from '@ant-design/icons';
 import { Button, Badge, Dropdown, Menu } from 'antd';
+import classNames from 'classnames';
 import { connect, routerRedux } from 'dva';
 import { GlobalStore } from '@/common/types';
 import { isEqual } from 'lodash';
@@ -25,6 +27,19 @@ import UserItem from '@/components/userItem';
 import { IContentScriptService } from '@/service/common/contentScript';
 import { IExtensionService, IExtensionContainer } from '@/service/common/extension';
 import { IExtensionWithId, InitContext } from '@/extensions/common';
+import { localStorageService, syncStorageService } from '@/common/chrome/storage';
+import { SNAPSHOT_TAB_SEEN_KEY, useSnapshotAccounts } from '@/common/snapshot';
+import { trackEvent } from '@/common/analytics';
+
+function hasStoredNoteAccounts(): boolean {
+  const raw = syncStorageService.get('accounts', '[]');
+  try {
+    const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    return Array.isArray(parsed) && parsed.length > 0;
+  } catch {
+    return false;
+  }
+}
 
 const mapStateToProps = ({
   clipper: {
@@ -69,13 +84,36 @@ const Page = React.memo<PageProps>(
       url,
       currentImageHostingService,
       history: {
-        location: { pathname },
+        location: { pathname, search },
       },
       dispatch,
       accounts,
       servicesMeta,
       hasEditor,
     } = props;
+
+    const { snapshotAccounts, defaultSnapshotAccountId } = useSnapshotAccounts();
+    const [snapshotTabSeen, setSnapshotTabSeen] = useState<boolean>(
+      () => localStorageService.get(SNAPSHOT_TAB_SEEN_KEY) === '1'
+    );
+
+    const isSnapshotMode =
+      pathname === '/snapshot' ||
+      (pathname.startsWith('/preference/account') && search.includes('tab=snapshot'));
+
+    useEffect(() => {
+      void trackEvent('clipper_open', {
+        tab: isSnapshotMode ? 'snapshot' : 'note',
+      });
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    useEffect(() => {
+      if (isSnapshotMode && !snapshotTabSeen) {
+        setSnapshotTabSeen(true);
+        localStorageService.set(SNAPSHOT_TAB_SEEN_KEY, '1');
+      }
+    }, [isSnapshotMode, snapshotTabSeen]);
 
     const extensions = useObserver(() => {
       return Container.get(IExtensionContainer)
@@ -99,12 +137,16 @@ const Page = React.memo<PageProps>(
 
     useEffect(() => {
       if (pathname === '/') {
-        if (accounts.length === 0) {
+        if (accounts.length === 0 && !hasStoredNoteAccounts()) {
+          if (snapshotAccounts.length > 0) {
+            dispatch(routerRedux.push('/snapshot'));
+            return;
+          }
           dispatch(routerRedux.push('/preference/account'));
           return;
         }
       }
-    }, [accounts.length, dispatch, pathname]);
+    }, [accounts.length, snapshotAccounts.length, dispatch, pathname]);
 
     const onRepositorySelect = useCallback(
       (repositoryId: string) => {
@@ -189,44 +231,116 @@ const Page = React.memo<PageProps>(
       </Dropdown>
     );
 
+    const handleSwitchToNote = () => {
+      if (isSnapshotMode) {
+        void trackEvent('tab_switch', { to: 'note' });
+      }
+      if (accounts.length === 0) {
+        push('/preference/account');
+        return;
+      }
+      if (pathname === '/snapshot' || pathname.startsWith('/preference')) {
+        push('/');
+      }
+    };
+
+    const handleSwitchToSnapshot = () => {
+      if (!isSnapshotMode) {
+        void trackEvent('tab_switch', { to: 'snapshot' });
+      }
+      if (!snapshotTabSeen) {
+        setSnapshotTabSeen(true);
+        localStorageService.set(SNAPSHOT_TAB_SEEN_KEY, '1');
+      }
+      if (pathname !== '/snapshot') {
+        push('/snapshot');
+      }
+    };
+
+    const modeTabs = (
+      <div className={styles.modeTabs}>
+        <div
+          className={classNames(styles.modeTab, {
+            [styles.modeTabActive]: !isSnapshotMode,
+          })}
+          onClick={handleSwitchToNote}
+        >
+          <FileTextOutlined />
+          <FormattedMessage id="tool.tab.note" defaultMessage="Clip Notes" />
+        </div>
+        <div
+          className={classNames(styles.modeTab, {
+            [styles.modeTabActive]: isSnapshotMode,
+          })}
+          onClick={handleSwitchToSnapshot}
+        >
+          <InboxOutlined />
+          {!snapshotTabSeen ? (
+            <Badge dot color="#1890ff" offset={[4, 0]}>
+              <span>
+                <FormattedMessage id="tool.tab.snapshot" defaultMessage="Offline Snapshot" />
+              </span>
+            </Badge>
+          ) : (
+            <span>
+              <FormattedMessage id="tool.tab.snapshot" defaultMessage="Offline Snapshot" />
+            </span>
+          )}
+        </div>
+      </div>
+    );
+
     return (
       <ToolContainer onClickCloseButton={Container.get(IContentScriptService).hide}>
-        {header}
-        <ToolExtensions
-          extensions={toolExtensions}
-          onClick={extension =>
-            dispatch(
-              asyncRunExtension.started({
-                pathname,
-                extension,
-              })
-            )
-          }
-        />
-        <ClipExtension
-          hasEditor={hasEditor}
-          extensions={clipExtensions}
-          onClick={router => push(router)}
-          pathname={pathname}
-        />
-        <Section className={styles.section} title={<FormattedMessage id="tool.repository" />}>
-          <RepositorySelect
-            disabled={loadingAccount}
-            loading={loadingAccount}
-            repositories={repositories}
-            onSelect={onRepositorySelect}
-            style={{ width: '100%' }}
-            dropdownMatchSelectWidth={true}
-            value={repositoryId}
+        {modeTabs}
+        {isSnapshotMode ? (
+          <SnapshotPanel
+            snapshotAccounts={snapshotAccounts}
+            defaultSnapshotAccountId={defaultSnapshotAccountId}
+            onNavigate={push}
           />
-        </Section>
+        ) : (
+          <>
+            {header}
+            <ToolExtensions
+              extensions={toolExtensions}
+              onClick={extension =>
+                dispatch(
+                  asyncRunExtension.started({
+                    pathname,
+                    extension,
+                  })
+                )
+              }
+            />
+            <ClipExtension
+              hasEditor={hasEditor}
+              extensions={clipExtensions}
+              onClick={router => push(router)}
+              pathname={pathname}
+            />
+            <Section className={styles.section} title={<FormattedMessage id="tool.repository" />}>
+              <RepositorySelect
+                disabled={loadingAccount}
+                loading={loadingAccount}
+                repositories={repositories}
+                onSelect={onRepositorySelect}
+                style={{ width: '100%' }}
+                dropdownMatchSelectWidth={true}
+                value={repositoryId}
+              />
+            </Section>
+          </>
+        )}
         <Section>
           <div className={styles.toolbar}>
             <Button
               className={styles.toolbarButton}
               onClick={() => {
                 if (pathname.startsWith('/preference')) {
-                  push('/');
+                  push(isSnapshotMode || accounts.length === 0 ? '/snapshot' : '/');
+                } else if (isSnapshotMode) {
+                  push('/preference/account?tab=snapshot');
                 } else {
                   push('/preference/account');
                 }
@@ -240,7 +354,7 @@ const Page = React.memo<PageProps>(
                 )}
               </Observer>
             </Button>
-            {dropdown}
+            {!isSnapshotMode && dropdown}
           </div>
         </Section>
       </ToolContainer>
@@ -265,6 +379,7 @@ const Page = React.memo<PageProps>(
         repositories,
         currentAccount,
         pathname: history.location.pathname,
+        search: history.location.search,
         locale,
         servicesMeta,
         accounts,
