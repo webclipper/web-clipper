@@ -1,9 +1,27 @@
-<!DOCTYPE html>
+<!doctype html>
 <html>
   <head>
     <meta charset="UTF-8" />
+    <meta name="color-scheme" content="light dark" />
     <title>webpack App</title>
     <style>
+      /* 保持内外 iframe 的 color-scheme 一致，避免浏览器绘制不透明画布。 */
+      html {
+        color-scheme: light dark;
+      }
+
+      html,
+      body {
+        background: transparent;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        body {
+          /* antd 仍使用浅色主题，保留对应的原生控件配色。 */
+          color-scheme: only light;
+        }
+      }
+
       .web-clipper-loading {
         position: fixed;
         right: 10px;
