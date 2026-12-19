@@ -26,7 +26,7 @@ import Container from 'typedi';
 import { IConfigService } from '@/service/common/config';
 import { useObserver } from 'mobx-react';
 import queryString from 'query-string';
-import { useSnapshotAccounts } from '@/common/snapshot';
+import { isSnapshotFeatureSupported, useSnapshotAccounts } from '@/common/snapshot';
 
 const { Route } = router;
 
@@ -87,10 +87,11 @@ const Preference: React.FC<PageProps> = ({
   history: { push },
   accounts,
 }) => {
+  const snapshotSupported = isSnapshotFeatureSupported();
   const { snapshotAccounts } = useSnapshotAccounts();
 
   const goHome = () => {
-    if (accounts.length === 0 && snapshotAccounts.length === 0) {
+    if (accounts.length === 0 && (!snapshotSupported || snapshotAccounts.length === 0)) {
       message.error(
         locale.format({
           id: 'preference.bind.message',
@@ -100,7 +101,7 @@ const Preference: React.FC<PageProps> = ({
       return;
     }
     const parsed = queryString.parse(search);
-    if (accounts.length === 0 || parsed.tab === 'snapshot') {
+    if (snapshotSupported && (accounts.length === 0 || parsed.tab === 'snapshot')) {
       push('/snapshot');
       return;
     }

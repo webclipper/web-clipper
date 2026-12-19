@@ -21,7 +21,11 @@ import CreateAccountModal from './modal/createAccountModal';
 import { GlobalStore, AccountPreference } from 'common/types';
 import { FormattedMessage } from 'react-intl';
 import { asyncChangeAccount } from '@/actions/clipper';
-import { SnapshotAccountType, isValidSnapshotAccountType } from '@/common/snapshot';
+import {
+  SnapshotAccountType,
+  isSnapshotFeatureSupported,
+  isValidSnapshotAccountType,
+} from '@/common/snapshot';
 import SnapshotAccountList from './snapshot/SnapshotAccountList';
 
 const useActions = {
@@ -229,65 +233,75 @@ class Page extends React.Component<PageProps, PageState> {
     const { defaultAccountId, accounts, asyncDeleteAccount, servicesMeta, locale } = this.props;
     const { activeTab, autoCreateType } = this.state;
     const { handleEdit, handleSetDefaultId, toggleAccountModal } = this;
+    const snapshotSupported = isSnapshotFeatureSupported();
+
+    const noteAccountsGrid = (
+      <Row gutter={10}>
+        {accounts.map(account => (
+          <Col span={8} key={account.id} style={{ marginBottom: 10 }}>
+            <AccountItem
+              isDefault={defaultAccountId === account.id}
+              id={account.id}
+              name={account.name}
+              description={account.description}
+              avatar={account.avatar || servicesMeta[account.type].icon}
+              onDelete={id => asyncDeleteAccount({ id })}
+              onEdit={id => handleEdit(id)}
+              onSetDefaultAccount={id => handleSetDefaultId(id)}
+            />
+          </Col>
+        ))}
+        <Col span={8}>
+          <div className={styles.createButton}>
+            <Button
+              type="dashed"
+              onClick={() => toggleAccountModal()}
+              block
+              style={{ height: '100%' }}
+            >
+              <PlusOutlined />
+              <FormattedMessage id="preference.account.add" defaultMessage="Bind Account" />
+            </Button>
+          </div>
+        </Col>
+      </Row>
+    );
+
     return (
       <React.Fragment>
         {this.getAccountModal()}
-        <Tabs activeKey={activeTab} onChange={this.handleTabChange}>
-          <Tabs.TabPane
-            key="note"
-            tab={
-              <FormattedMessage
-                id="preference.account.tab.note"
-                defaultMessage="Note Accounts (Markdown)"
+        {snapshotSupported ? (
+          <Tabs activeKey={activeTab} onChange={this.handleTabChange}>
+            <Tabs.TabPane
+              key="note"
+              tab={
+                <FormattedMessage
+                  id="preference.account.tab.note"
+                  defaultMessage="Note Accounts (Markdown)"
+                />
+              }
+            >
+              {noteAccountsGrid}
+            </Tabs.TabPane>
+            <Tabs.TabPane
+              key="snapshot"
+              tab={
+                <FormattedMessage
+                  id="preference.account.tab.snapshot"
+                  defaultMessage="Snapshot Accounts (Offline Full-Page)"
+                />
+              }
+            >
+              <SnapshotAccountList
+                locale={locale}
+                autoCreateType={autoCreateType}
+                onAutoCreateHandled={this.handleAutoCreateHandled}
               />
-            }
-          >
-            <Row gutter={10}>
-              {accounts.map(account => (
-                <Col span={8} key={account.id} style={{ marginBottom: 10 }}>
-                  <AccountItem
-                    isDefault={defaultAccountId === account.id}
-                    id={account.id}
-                    name={account.name}
-                    description={account.description}
-                    avatar={account.avatar || servicesMeta[account.type].icon}
-                    onDelete={id => asyncDeleteAccount({ id })}
-                    onEdit={id => handleEdit(id)}
-                    onSetDefaultAccount={id => handleSetDefaultId(id)}
-                  />
-                </Col>
-              ))}
-              <Col span={8}>
-                <div className={styles.createButton}>
-                  <Button
-                    type="dashed"
-                    onClick={() => toggleAccountModal()}
-                    block
-                    style={{ height: '100%' }}
-                  >
-                    <PlusOutlined />
-                    <FormattedMessage id="preference.account.add" defaultMessage="Bind Account" />
-                  </Button>
-                </div>
-              </Col>
-            </Row>
-          </Tabs.TabPane>
-          <Tabs.TabPane
-            key="snapshot"
-            tab={
-              <FormattedMessage
-                id="preference.account.tab.snapshot"
-                defaultMessage="Snapshot Accounts (Offline Full-Page)"
-              />
-            }
-          >
-            <SnapshotAccountList
-              locale={locale}
-              autoCreateType={autoCreateType}
-              onAutoCreateHandled={this.handleAutoCreateHandled}
-            />
-          </Tabs.TabPane>
-        </Tabs>
+            </Tabs.TabPane>
+          </Tabs>
+        ) : (
+          noteAccountsGrid
+        )}
       </React.Fragment>
     );
   }

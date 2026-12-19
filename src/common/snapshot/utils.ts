@@ -119,3 +119,16 @@ export function buildMhtmlFilename(title?: string, pageUrl?: string): string {
 export function isValidSnapshotAccountType(value?: string | null): value is SnapshotAccountType {
   return value === 'hamsterbase' || value === 'custom_api' || value === 'local_download';
 }
+
+/**
+ * 离线快照依赖 Chromium 的 pageCapture (MHTML) 能力；
+ * Firefox (moz-extension://) 暂不支持该 API，直接隐藏离线快照入口避免用户白配置。
+ */
+export function isSnapshotFeatureSupported(runtimeUrl?: string): boolean {
+  const url =
+    runtimeUrl ??
+    (typeof chrome !== 'undefined' && typeof chrome.runtime?.getURL === 'function'
+      ? chrome.runtime.getURL('')
+      : '');
+  return !url.startsWith('moz-extension://');
+}

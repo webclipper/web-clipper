@@ -7,6 +7,7 @@ import {
   getHamsterBaseInboxDocsUrl,
   getHamsterBaseWebsiteUrl,
   getSnapshotEndpointPermissionOrigin,
+  isSnapshotFeatureSupported,
   normalizeSnapshotEndpoint,
   buildSnapshotPermissions,
   testHamsterBaseConnection,
@@ -97,6 +98,13 @@ describe('snapshot utils', () => {
     );
     expect(getHamsterBaseInboxDocsUrl('en-US')).toBe(
       'https://hamsterbase.com/next/docs/inbox-api/'
+    );
+  });
+
+  it('hides snapshot feature on Firefox moz-extension origins', () => {
+    expect(isSnapshotFeatureSupported('moz-extension://1234-5678/')).toBe(false);
+    expect(isSnapshotFeatureSupported('chrome-extension://mhfbofiokmppgdliakminbgdgcmbhbac/')).toBe(
+      true
     );
   });
 });

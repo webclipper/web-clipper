@@ -28,7 +28,11 @@ import { IContentScriptService } from '@/service/common/contentScript';
 import { IExtensionService, IExtensionContainer } from '@/service/common/extension';
 import { IExtensionWithId, InitContext } from '@/extensions/common';
 import { localStorageService, syncStorageService } from '@/common/chrome/storage';
-import { SNAPSHOT_TAB_SEEN_KEY, useSnapshotAccounts } from '@/common/snapshot';
+import {
+  SNAPSHOT_TAB_SEEN_KEY,
+  isSnapshotFeatureSupported,
+  useSnapshotAccounts,
+} from '@/common/snapshot';
 import { trackEvent } from '@/common/analytics';
 
 function hasStoredNoteAccounts(): boolean {
@@ -92,14 +96,16 @@ const Page = React.memo<PageProps>(
       hasEditor,
     } = props;
 
+    const snapshotSupported = isSnapshotFeatureSupported();
     const { snapshotAccounts, defaultSnapshotAccountId } = useSnapshotAccounts();
     const [snapshotTabSeen, setSnapshotTabSeen] = useState<boolean>(
       () => localStorageService.get(SNAPSHOT_TAB_SEEN_KEY) === '1'
     );
 
     const isSnapshotMode =
-      pathname === '/snapshot' ||
-      (pathname.startsWith('/preference/account') && search.includes('tab=snapshot'));
+      snapshotSupported &&
+      (pathname === '/snapshot' ||
+        (pathname.startsWith('/preference/account') && search.includes('tab=snapshot')));
 
     useEffect(() => {
       void trackEvent('clipper_open', {
@@ -136,9 +142,13 @@ const Page = React.memo<PageProps>(
     const currentService = currentAccount ? servicesMeta[currentAccount.type] : null;
 
     useEffect(() => {
+      if (!snapshotSupported && pathname === '/snapshot') {
+        dispatch(routerRedux.push('/'));
+        return;
+      }
       if (pathname === '/') {
         if (accounts.length === 0 && !hasStoredNoteAccounts()) {
-          if (snapshotAccounts.length > 0) {
+          if (snapshotSupported && snapshotAccounts.length > 0) {
             dispatch(routerRedux.push('/snapshot'));
             return;
           }
@@ -146,7 +156,7 @@ const Page = React.memo<PageProps>(
           return;
         }
       }
-    }, [accounts.length, snapshotAccounts.length, dispatch, pathname]);
+    }, [accounts.length, snapshotSupported, snapshotAccounts.length, dispatch, pathname]);
 
     const onRepositorySelect = useCallback(
       (repositoryId: string) => {
@@ -292,7 +302,7 @@ const Page = React.memo<PageProps>(
 
     return (
       <ToolContainer onClickCloseButton={Container.get(IContentScriptService).hide}>
-        {modeTabs}
+        {snapshotSupported && modeTabs}
         {isSnapshotMode ? (
           <SnapshotPanel
             snapshotAccounts={snapshotAccounts}
@@ -338,7 +348,11 @@ const Page = React.memo<PageProps>(
               className={styles.toolbarButton}
               onClick={() => {
                 if (pathname.startsWith('/preference')) {
-                  push(isSnapshotMode || accounts.length === 0 ? '/snapshot' : '/');
+                  push(
+                    snapshotSupported && (isSnapshotMode || accounts.length === 0)
+                      ? '/snapshot'
+                      : '/'
+                  );
                 } else if (isSnapshotMode) {
                   push('/preference/account?tab=snapshot');
                 } else {
