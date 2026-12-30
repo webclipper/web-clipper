@@ -35,7 +35,7 @@ export default class Link extends ToolExtension<any> {
             },
           },
           default: {
-            template: '[{TITLE}]({URL}) \n\n {DOCUMENT}',
+            template: '{DOCUMENT}\n\n[{TITLE}]({URL})',
             autoRunExclude: [],
           },
         },
